@@ -23,5 +23,5 @@ db.connect((err) => {
 })
 
 app.listen(PORT, () => {
-    console.log('Serverf is running on port http://localhost:${PORT}');
+    console.log(`Serverf is running on port http://localhost:${PORT}`);
 })
