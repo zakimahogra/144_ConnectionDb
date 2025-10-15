@@ -1,48 +1,28 @@
 const express = require('express');
-const mysql = require('mysql2');
-const bodyParser = require('body-parser');
+let mysql = require('mysql2');
 const PORT = process.env.PORT || 3001;
+
+
 const app = express();
+// parse JSON bodies
+app.use(express.json());
 
-// Middleware agar bisa membaca body JSON dari POST request
-app.use(bodyParser.json());
-
-// Koneksi ke database MySQL
-const db = mysql.createConnection({ 
-    host: 'localhost',
-    user: 'root',
-    port: '3309',
-    password: 'kikaho86',
-    database: 'mahasiswa'
-});
-
-db.connect((err) => {
-    if (err) {
-        console.log('Error connecting to MySQL: ' + err.stack);
-        return;
-    }
-    console.log('Connected to MySQL successfully');
-});
-
-// Route utama
 app.get('/', (req, res) => {
-    res.send('Hello World');
-});
+    res.send('Hello World!');
+})
 
-// =====================
-// GET semua mahasiswa
-// =====================
+// GET /mahasiswa - return all mahasiswa
 app.get('/mahasiswa', (req, res) => {
-    const query = 'SELECT * FROM biodata';
-    db.query(query, (err, results) => {
+    const sql = 'SELECT * FROM biodata';
+    db.query(sql, (err, results) => {
         if (err) {
-            console.error('Error fetching data:', err);
-            res.status(500).send('Error fetching data');
-            return;
+            console.error('DB error on SELECT:', err);
+            return res.status(500).json({ error: 'Database error' });
         }
         res.json(results);
     });
 });
+
 
 // POST /mahasiswa - create new mahasiswa
 app.post('/mahasiswa', (req, res) => {
@@ -63,8 +43,23 @@ app.post('/mahasiswa', (req, res) => {
     });
 });
 
-
-// Jalankan server
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+const db = mysql.createConnection({
+    host: 'localhost',
+    user: 'root',
+    port: '3309',
+    password: 'kikaho86',
+    database: 'mahasiswa'
 });
+
+db.connect((err) => {
+    if (err) {
+        console.error('Error connecting to mysql:', err.stack);
+        return;
+    }
+    console.log('Connected to mysql successfully');
+})
+
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port http://localhost:${PORT}`);
+})
