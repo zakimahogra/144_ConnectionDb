@@ -1,27 +1,37 @@
 const express = require('express');
-let mysql = require('mysql2');
-const PORT = process.env.PORT || 3000;
+const mysql = require('mysql2');
+const bodyParser = require('body-parser');
+const PORT = process.env.PORT || 3001;
 const app = express();
 
-app.get('/', (req, res) => {
-    res.send('Hello World');
-})
+// Middleware agar bisa membaca body JSON dari POST request
+app.use(bodyParser.json());
 
+// Koneksi ke database MySQL
 const db = mysql.createConnection({ 
     host: 'localhost',
     user: 'root',
     port: '3309',
-    password : 'kikaho86',
-    database : 'mahasiswa'
-})
+    password: 'kikaho86',
+    database: 'mahasiswa'
+});
+
 db.connect((err) => {
-    if(err) {
-        console.log('Error connecting to Mysql: ' + err.stack);
+    if (err) {
+        console.log('Error connecting to MySQL: ' + err.stack);
         return;
     }
-    console.log('Connectted to Mysql successfully');
-})
+    console.log('Connected to MySQL successfully');
+});
 
+// Route utama
+app.get('/', (req, res) => {
+    res.send('Hello World');
+});
+
+
+
+// Jalankan server
 app.listen(PORT, () => {
-    console.log(`Serverf is running on port http://localhost:${PORT}`);
-})
+    console.log(`Server is running on http://localhost:${PORT}`);
+});
