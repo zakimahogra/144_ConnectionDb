@@ -29,6 +29,21 @@ app.get('/', (req, res) => {
     res.send('Hello World');
 });
 
+// =====================
+// GET semua mahasiswa
+// =====================
+app.get('/mahasiswa', (req, res) => {
+    const query = 'SELECT * FROM biodata';
+    db.query(query, (err, results) => {
+        if (err) {
+            console.error('Error fetching data:', err);
+            res.status(500).send('Error fetching data');
+            return;
+        }
+        res.json(results);
+    });
+});
+
 
 
 // Jalankan server
